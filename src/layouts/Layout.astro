@@ -3,6 +3,12 @@ import '../styles/global.css'
 import Icon from '../components/Icon.astro'
 
 const { frontmatter } = Astro.props
+const description =
+  'Product designer in Columbus, Ohio. My open source projects, logo designs, and tools.'
+const pageUrl = new URL(Astro.url.pathname, Astro.site)
+const socialImage = new URL('/social.png', pageUrl)
+const imageAlt =
+  'Jason Long, Product Designer. A pixel-art portrait beneath the Columbus skyline.'
 const links = ['home', 'projects', 'logos', 'about', 'tools'] as const
 ---
 
@@ -11,7 +17,21 @@ const links = ['home', 'projects', 'logos', 'about', 'tools'] as const
   <head>
     <meta charset='UTF-8' />
     <meta name='viewport' content='width=device-width' />
-    <meta name='description' content='Jason Long · Product Designer' />
+    <meta name='description' content={description} />
+    <meta property='og:type' content='website' />
+    <meta property='og:url' content={pageUrl.href} />
+    <meta property='og:title' content={frontmatter.title} />
+    <meta property='og:description' content={description} />
+    <meta property='og:image' content={socialImage.href} />
+    <meta property='og:image:type' content='image/png' />
+    <meta property='og:image:width' content='1200' />
+    <meta property='og:image:height' content='630' />
+    <meta property='og:image:alt' content={imageAlt} />
+    <meta name='twitter:card' content='summary_large_image' />
+    <meta name='twitter:title' content={frontmatter.title} />
+    <meta name='twitter:description' content={description} />
+    <meta name='twitter:image' content={socialImage.href} />
+    <meta name='twitter:image:alt' content={imageAlt} />
     <meta name='theme-color' content='#414d34' />
     <link
       rel='icon'
