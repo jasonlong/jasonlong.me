@@ -1,0 +1,76 @@
+---
+import { GITHUB_TOKEN } from 'astro:env/server'
+import Icon from './Icon.astro'
+
+const projects = [
+  {
+    name: 'isometric-contributions',
+    icon: 'isometric',
+    description: '3D GitHub contribution graph',
+  },
+  {
+    name: 'geo_pattern',
+    icon: 'pattern',
+    description: 'Procedurally generated background patterns',
+  },
+  {
+    name: 'mater',
+    icon: 'mater',
+    description: 'Pomodoro client',
+  },
+  {
+    name: 'ghostty-theme-icons',
+    icon: 'ghostty',
+    description: 'macOS icons to match your Ghostty theme',
+  },
+  {
+    name: 'octodot',
+    icon: 'octodot',
+    description: 'macOS menu bar app for GitHub notifications',
+  },
+]
+
+const headers: Record<string, string> = { 'User-Agent': 'jasonlong.me' }
+if (GITHUB_TOKEN) {
+  headers.Authorization = `Bearer ${GITHUB_TOKEN}`
+}
+
+async function getStars(repo: string): Promise<number | null> {
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repo}`, {
+      headers,
+      signal: AbortSignal.timeout(5000),
+    })
+    if (!response.ok) return null
+    const { stargazers_count } = await response.json()
+    return typeof stargazers_count === 'number' ? stargazers_count : null
+  } catch {
+    return null
+  }
+}
+
+const ranked = await Promise.all(
+  projects.map(async (project) => {
+    const repo = `jasonlong/${project.name}`
+    return { ...project, repo, starCount: await getStars(repo) }
+  }),
+)
+// Keep projects with unavailable counts below projects with zero stars.
+ranked.sort((a, b) => (b.starCount ?? -1) - (a.starCount ?? -1))
+---
+
+{ranked.map(({ name, description, repo, icon, starCount }) => (
+  <a class='project' href={`https://github.com/${repo}`}>
+    <img src={`/art/${icon}.png`} alt='' width='32' />
+    <span>
+      <strong>{name}</strong>
+      {description}
+    </span>
+    {starCount !== null && (
+      <span class='stars'>
+        <Icon name='star' /> {starCount.toLocaleString('en-US')}
+        <span class='sr-only'> stars</span>
+      </span>
+    )}
+  </a>
+))}

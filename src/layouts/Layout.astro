@@ -1,7 +1,9 @@
 ---
 import '../styles/global.css'
+import Icon from '../components/Icon.astro'
 
 const { frontmatter } = Astro.props
+const links = ['home', 'projects', 'logos', 'about', 'tools'] as const
 ---
 
 <!doctype html>
@@ -10,231 +12,150 @@ const { frontmatter } = Astro.props
     <meta charset='UTF-8' />
     <meta name='viewport' content='width=device-width' />
     <meta name='description' content='Jason Long · Product Designer' />
-    <meta
-      name='theme-color'
-      content='#0284c7'
-      media='(prefers-color-scheme: light)'
+    <meta name='theme-color' content='#414d34' />
+    <link
+      rel='icon'
+      type='image/png'
+      sizes='32x32'
+      href='/favicon-32x32.png?v=green'
     />
-    <meta
-      name='theme-color'
-      content='#38bdf8'
-      media='(prefers-color-scheme: dark)'
+    <link
+      rel='icon'
+      type='image/png'
+      sizes='16x16'
+      href='/favicon-16x16.png?v=green'
     />
-    <link rel='icon' type='image/png' sizes='32x32' href='/favicon-32x32.png' />
-    <link rel='icon' type='image/png' sizes='16x16' href='/favicon-16x16.png' />
     <link
       rel='preload'
-      href='/fonts/GeistMono-Variable.woff2'
+      href='/fonts/pixelcode.woff2'
       as='font'
       type='font/woff2'
       crossorigin
     />
     <title>{frontmatter.title}</title>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('theme')
+        if (theme) document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
     <script
       is:inline
       defer
       src='https://cloud.umami.is/script.js'
-      data-website-id='6dbba5d7-bf0c-4c2a-9163-68630f41d511'></script>
+      data-website-id='6dbba5d7-bf0c-4c2a-9163-68630f41d511'
+    ></script>
   </head>
-  <body class='flex pr-6 pl-10 sm:px-6'>
+  <body id='home'>
+    <header>
+      <div class='masthead'>
+        <h1>
+          <a href='#home'>
+            <img src='/art/mark.png' alt='' width='32' height='32' />
+            <img
+              src='/art/wordmark.png'
+              alt='Jason Long'
+              width='168'
+              height='21'
+            />
+          </a>
+        </h1>
+        <span class='title'>Product Designer</span>
+        <div class='local'>
+          <Icon name='clock' /> Columbus, OH <time></time>
+        </div>
+        <button type='button' id='theme' aria-label='Dark mode' hidden>
+          <span class='day'>
+            <Icon name='moon' />
+          </span>
+          <span class='night'>
+            <Icon name='sun' />
+          </span>
+        </button>
+      </div>
+      <nav aria-label='Main'>
+        {links.map((link) => (
+          <a class='btn' href={`#${link}`}>
+            <Icon name={link} />
+            {link}
+          </a>
+        ))}
+        <a
+          class='btn email'
+          aria-label='Email me'
+          href='mailto:jason@jasonlong.me'
+        >
+          <Icon name='mail' />
+          <span>Email me</span>
+        </a>
+      </nav>
+    </header>
     <div
-      class='max-w-xs_ relative mx-auto my-10 sm:max-w-lg md:my-20 md:max-w-2xl lg:max-w-3xl'
-    >
+      class='skyline'
+      role='img'
+      aria-label='Pixel art of the Columbus skyline over the Scioto River, with a cardinal perched by the bridge'
+    ></div>
+    <main>
       <slot />
-    </div>
+    </main>
+    <footer>
+      <span>© {new Date().getFullYear()} Jason Long</span>
+      <span class='grip'></span>
+      <a href='#home'>
+        <Icon name='up' /> Back to top
+      </a>
+    </footer>
+    <script>
+      const theme = document.querySelector<HTMLButtonElement>('#theme')
+      const root = document.documentElement
+      const system = matchMedia('(prefers-color-scheme: dark)')
+      const darkMode = () =>
+        root.dataset.theme ? root.dataset.theme === 'dark' : system.matches
+      if (theme) {
+        const updateButton = () =>
+          theme.setAttribute('aria-pressed', String(darkMode()))
+        theme.hidden = false
+        updateButton()
+        system.addEventListener('change', updateButton)
+        theme.onclick = () => {
+          root.dataset.theme = darkMode() ? 'light' : 'dark'
+          updateButton()
+          try {
+            localStorage.setItem('theme', root.dataset.theme)
+          } catch {}
+        }
+      }
+      const time = document.querySelector('.local time')
+      if (time) {
+        const format = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York',
+          hour: 'numeric',
+          minute: '2-digit',
+        })
+        const updateClock = () => {
+          time.textContent = format.format(new Date())
+        }
+        updateClock()
+        setInterval(updateClock, 10000)
+      }
+
+      function navigate() {
+        const hash = location.hash || '#home'
+        const panel = document.getElementById(hash.slice(1))
+        if (panel instanceof HTMLDetailsElement) panel.open = true
+        document.querySelectorAll('nav a').forEach((link) => {
+          if (link.getAttribute('href') === hash)
+            link.setAttribute('aria-current', 'location')
+          else link.removeAttribute('aria-current')
+        })
+      }
+      navigate()
+      window.addEventListener('hashchange', navigate)
+      document.querySelectorAll<HTMLAnchorElement>('nav a').forEach((link) => {
+        link.addEventListener('click', () => {
+          if (link.hash === location.hash) navigate()
+        })
+      })
+    </script>
   </body>
 </html>
-<style is:global>
-  @reference '../styles/global.css';
-  @font-face {
-    font-family: 'Geist Mono';
-    src: url('/fonts/GeistMono-Variable.woff2') format('woff2');
-    font-display: swap;
-  }
-
-  :root {
-    --link-color-light: oklch(54% 0.169 242);
-    --link-color-dark: oklch(68% 0.169 242);
-  }
-
-  html {
-    @apply font-body;
-    @apply text-lg;
-    @apply leading-snug;
-    @apply bg-sky-600;
-    @apply antialiased;
-    @apply text-zinc-500;
-  }
-
-  body {
-    @apply min-h-screen bg-zinc-100;
-  }
-
-  a {
-    @apply text-sky-600;
-  }
-
-  a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-    border-radius: 2px;
-  }
-
-  @media (color-gamut: p3) {
-    a {
-      color: var(--link-color-light);
-    }
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  p,
-  ul,
-  ol,
-  blockquote,
-  pre,
-  code,
-  table,
-  caption {
-    @apply mb-6;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    @apply text-zinc-900 uppercase;
-  }
-
-  h1:before,
-  h2:before,
-  h3:before,
-  h4:before {
-    @apply absolute;
-    @apply -left-9;
-    @apply w-6;
-    @apply text-zinc-300;
-    @apply text-right;
-  }
-
-  h1:before {
-    content: '#';
-  }
-
-  h2:before {
-    content: '##';
-  }
-
-  h3:before {
-    content: '###';
-  }
-
-  h4:before {
-    content: '####';
-  }
-
-  ul {
-    @apply ml-4;
-    @apply list-['*\2002'];
-  }
-
-  b,
-  strong {
-    @apply font-semibold;
-  }
-
-  b:before,
-  strong:before {
-    @apply text-zinc-300;
-    content: '**';
-  }
-
-  b:after,
-  strong:after {
-    @apply text-zinc-300;
-    content: '**';
-  }
-
-  i:before,
-  em:before {
-    @apply text-zinc-300;
-    content: '_';
-  }
-
-  i:after,
-  em:after {
-    @apply opacity-40;
-    @apply mix-blend-hard-light;
-    content: '_';
-  }
-
-  hr {
-    @apply my-6;
-    @apply invisible;
-    @apply h-6;
-  }
-
-  hr:before {
-    @apply visible;
-    @apply opacity-40;
-    @apply mix-blend-hard-light;
-    content: '----';
-  }
-
-  .separator {
-    @apply text-zinc-300;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    html {
-      @apply bg-sky-400;
-      @apply text-zinc-400;
-    }
-
-    body {
-      @apply bg-zinc-900;
-    }
-
-    a {
-      @apply text-sky-400;
-    }
-
-    @media (color-gamut: p3) {
-      a {
-        color: var(--link-color-dark);
-      }
-    }
-
-    h1,
-    h2,
-    h3,
-    h4 {
-      @apply text-zinc-50;
-    }
-
-    h1:before,
-    h2:before,
-    h3:before,
-    h4:before {
-      @apply text-zinc-600;
-    }
-
-    b:before,
-    strong:before,
-    b:after,
-    strong:after {
-      @apply text-zinc-600;
-    }
-
-    i:before,
-    em:before {
-      @apply text-zinc-600;
-    }
-
-    .separator {
-      @apply text-zinc-600;
-    }
-  }
-</style>

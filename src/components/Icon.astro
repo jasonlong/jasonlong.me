@@ -1,0 +1,37 @@
+---
+const paths = {
+  home: 'M5 0h2v1h1v1h1v1h1v1h1v1h1v1h-2v5H7V7H5v4H2V6H0V5h1V4h1V3h1V2h1V1h1z',
+  projects: 'M0 1h5v1h1v1h6v8H0zM1 4v1h10V4z',
+  logos: 'M4 0h4v2h2v2h2v4h-2v2H8v2H4v-2H2V8H0V4h2V2h2zM4 4v4h4V4z',
+  about: 'M5 0h2v2H5zM3 4h4v6h2v1H3v-1h2V5H3z',
+  tools: 'M0 1h12v8H7v1h2v1H3v-1h2V9H0zM1 2v5h10V2z',
+  bluesky:
+    'M0 1h2v1h2v1h1v2h2V3h1V2h2V1h2v5h-1v1H9v1h2v2h-1v1H8v-1H7V8H5v2H4v1H2v-1H1V8h2V7H1V6H0z',
+  elsewhere:
+    'M3 0h6v1H3zM1 2h2V1H1zm8-1h2v1H9zM0 3h1v6H0zm11 0h1v6h-1zM1 9h2v2H1zm8 0h2v2H9zm-6 2h6v1H3zm1-9h1v8H4zm3 0h1v8H7zM1 5h10v2H1z',
+  profile: 'M4 0h4v1h1v4H8v1H4V5H3V1h1zM3 7h6v1h2v1h1v3H0V9h1V8h2z',
+  mail: 'M0 1h12v10H0zm1 1v1h1v1h2v1h1v1h2V5h1V4h2V3h1V2zm0 3v5h10V5h-1v1H8v1H7v1H5V7H4V6H2V5z',
+  clock:
+    'M3 0h6v1h2v2h1v6h-1v2H9v1H3v-1H1V9H0V3h1V1h2zM3 1v1H2v1H1v6h1v1h1v1h6v-1h1V9h1V3h-1V2H9V1zM5 2h1v4h3v1H5z',
+  moon: 'M5 0h2v1H6v2H5v3h1v2h2v1h3V8h1v2h-2v1H8v1H4v-1H2V9H1V3h1V2h1V1h2zM9 1h1v1h1v1h-1v1H9V3H8V2h1z',
+  sun: 'M5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zm10 0h2v2h-2zM1 1h2v2H1zm8 0h2v2H9zM1 9h2v2H1zm8 0h2v2H9zM4 3h4v1h1v4H8v1H4V8H3V4h1z',
+  up: 'M5 1h2v1h1v1h1v1h1v1h1v2H9V6H8V5H7v6H5V5H4v1H3v1H1V5h1V4h1V3h1V2h1z',
+  external:
+    'M3 1h8v8H9V5H8v1H7v1H6v1H5v1H4v1H3v1H1V9h1V8h1V7h1V6h1V5h1V4h1V3H3z',
+  star: 'M5 0h2v2h1v2h4v1h-1v1h-1v1H9v2h1v3H9v-1H7v-1H5v1H3v1H2V9h1V7H2V6H1V5H0V4h4V2h1z',
+}
+interface Props {
+  name: keyof typeof paths
+}
+---
+
+<svg
+  width='12'
+  height='12'
+  viewBox='0 0 12 12'
+  aria-hidden='true'
+  fill='currentColor'
+  shape-rendering='crispEdges'
+>
+  <path d={paths[Astro.props.name]} fill-rule='evenodd' />
+</svg>

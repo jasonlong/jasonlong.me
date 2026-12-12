@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro'
+
+interface Props {
+  id:
+    | 'profile'
+    | 'about'
+    | 'projects'
+    | 'logos'
+    | 'tools'
+    | 'bluesky'
+    | 'elsewhere'
+  title: string
+}
+const { id, title } = Astro.props
+---
+
+<details open id={id} class='panel'>
+  <summary>
+    <h2>
+      <Icon name={id} />
+      {title}
+    </h2>
+    <span class='grip'></span>
+    <span class='toggle'></span>
+  </summary>
+  <div class='content'>
+    <slot />
+  </div>
+</details>

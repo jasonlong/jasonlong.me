@@ -1,0 +1,205 @@
+---
+import { getPosts, postCount, profile } from '../lib/bluesky'
+import ExternalLink from './ExternalLink.astro'
+import Icon from './Icon.astro'
+
+const posts = await getPosts().catch(() => [])
+---
+
+<div class='feed-bar'>
+  <ExternalLink href={profile} label='@jasonlong.me' />
+  <div class='controls' hidden>
+    <button type='button' aria-label='Scroll to newer posts'>
+      <Icon name='up' />
+    </button>
+    <button type='button' aria-label='Scroll to older posts'>
+      <Icon name='up' />
+    </button>
+  </div>
+</div>
+<ol
+  class='posts'
+  aria-label='Latest posts by Jason Long'
+  hidden={!posts.length}
+>
+  {Array.from({ length: postCount }, (_, index) => {
+    const post = posts[index]
+    return (
+      <li hidden={!post}>
+        <a class='post' href={post?.url ?? profile}>
+          <img
+            width='48'
+            height='48'
+            src={post?.thumb}
+            loading='lazy'
+            alt=''
+            hidden={!post?.thumb}
+          />
+          <time datetime={post?.createdAt}>{post?.date}</time>
+          <span>{post?.text}</span>
+        </a>
+      </li>
+    )
+  })}
+</ol>
+
+<script>
+  import { getPosts } from '../lib/bluesky'
+
+  const list = document.querySelector<HTMLOListElement>('#bluesky .posts')
+  const controls = document.querySelector<HTMLElement>('#bluesky .controls')
+
+  if (list && controls) {
+    controls.hidden = list.hidden
+    const [up, down] = controls.querySelectorAll('button')
+    const updateButtons = () => {
+      up.disabled = list.scrollTop <= 1
+      down.disabled =
+        list.scrollTop + list.clientHeight >= list.scrollHeight - 1
+    }
+    list.addEventListener('scroll', updateButtons)
+    list.querySelectorAll('img').forEach((img) => {
+      img.onerror = () => {
+        img.hidden = true
+        updateButtons()
+      }
+    })
+    new ResizeObserver(updateButtons).observe(list)
+    up.onclick = () => list.scrollBy(0, -list.clientHeight * 0.85)
+    down.onclick = () => list.scrollBy(0, list.clientHeight * 0.85)
+
+    // Keep the build snapshot if the live request fails or someone is already reading.
+    getPosts()
+      .then((posts) => {
+        if (list.matches(':focus-within') || list.scrollTop > 0) return
+        list.querySelectorAll('li').forEach((item, index) => {
+          const post = posts[index]
+          item.hidden = !post
+          if (!post) return
+          const link = item.querySelector('a')
+          const time = item.querySelector('time')
+          const text = item.querySelector('span')
+          const img = item.querySelector('img')
+          if (link) link.href = post.url
+          if (time) {
+            time.dateTime = post.createdAt
+            time.textContent = post.date
+          }
+          if (text) text.textContent = post.text
+          if (img) {
+            img.hidden = !post.thumb
+            if (post.thumb && img.src !== post.thumb) img.src = post.thumb
+          }
+        })
+        list.hidden = controls.hidden = !posts.length
+        updateButtons()
+      })
+      .catch(() => {})
+  }
+</script>
+
+<style>
+  .feed-bar,
+  .controls,
+  .controls button {
+    display: flex;
+    align-items: center;
+  }
+  .feed-bar {
+    justify-content: space-between;
+    padding: 4px 6px 4px 9px;
+    background: var(--tint);
+    border-bottom: 1px solid var(--dot);
+    font: 12px var(--pixel);
+  }
+  .feed-bar :global(a) {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .controls {
+    gap: 4px;
+  }
+  .controls[hidden] {
+    display: none;
+  }
+  .controls button {
+    cursor: pointer;
+    justify-content: center;
+    background: var(--color);
+    color: white;
+    border: 1px solid #0006;
+    box-shadow:
+      inset 1px 1px #fff6,
+      inset -1px -1px #0004;
+    width: 26px;
+    height: 23px;
+  }
+  .controls button:last-child :global(svg) {
+    transform: rotate(180deg);
+  }
+  .controls button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .controls button:enabled:hover {
+    filter: brightness(1.15);
+  }
+  .posts {
+    height: 166px;
+    overflow-y: auto;
+    scroll-snap-type: y proximity;
+    scrollbar-color: var(--color) var(--tint);
+    scrollbar-width: thin;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .posts {
+      scroll-behavior: smooth;
+    }
+  }
+  .post {
+    display: flow-root;
+    scroll-snap-align: start;
+    padding: 10px 9px;
+    border-bottom: 1px dotted var(--dot);
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    outline-offset: -2px;
+  }
+  .post:hover {
+    background: var(--tint);
+    text-decoration: none;
+  }
+  .post time {
+    display: block;
+    font: 12px var(--pixel);
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .post:hover time {
+    text-decoration: underline;
+  }
+  .post span {
+    white-space: pre-line;
+  }
+  .post img {
+    float: right;
+    margin: 0 0 2px 8px;
+    border: 1px solid var(--dot);
+    image-rendering: auto;
+    object-fit: cover;
+    height: 48px;
+  }
+  @media (max-width: 870px) {
+    .posts {
+      height: 260px;
+    }
+    .controls button {
+      width: 32px;
+      height: 30px;
+    }
+  }
+</style>

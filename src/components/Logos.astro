@@ -1,0 +1,18 @@
+---
+const marks = [
+  ['Git', 'git.png', 'https://git-scm.com'],
+  ['Neovim', 'neovim.png', 'https://neovim.io/'],
+  ['tmux', 'tmux.png', 'https://github.com/tmux/tmux/wiki'],
+  ['Vitess', 'vitess.svg', 'https://vitess.io/'],
+]
+---
+
+<p>A few logos I’ve designed for open source projects.</p>
+<div class='marks'>
+  {marks.map(([name, file, url]) => (
+    <a href={url}>
+      <img alt='' width='40' height='40' src={`/logos/${file}`} />
+      {name}
+    </a>
+  ))}
+</div>

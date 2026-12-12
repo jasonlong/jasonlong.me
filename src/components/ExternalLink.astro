@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro'
+
+interface Props {
+  href: string
+  label: string
+  class?: string
+}
+const { href, label, class: className } = Astro.props
+---
+
+<a href={href} class={className}>
+  {label}
+  <Icon name={href.startsWith('mailto:') ? 'mail' : 'external'} />
+</a>
