@@ -299,7 +299,7 @@ p + p {
 #avatar span {
   position: absolute;
   inset: 0;
-  background: var(--paper) url('/art/damage.png') 0 0 / 600% 200% no-repeat;
+  background: var(--paper) url('/art/damage.png?v=2') 0 0 / 600% 200% no-repeat;
   image-rendering: pixelated;
 }
 @media (prefers-reduced-motion: no-preference) {
