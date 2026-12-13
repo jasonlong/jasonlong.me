@@ -1,0 +1,87 @@
+<button
+  id='avatar'
+  type='button'
+  aria-label="Hit Jason's avatar, 100% health"
+  disabled
+>
+  <span aria-hidden='true'></span>
+</button>
+
+<script>
+  const avatar = document.querySelector<HTMLButtonElement>('#avatar')
+  const portrait = avatar?.querySelector('span')
+  if (avatar && portrait) {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+    let hits = 0
+    let recoil: Animation | undefined
+
+    // Drop narrow slices of the last pose to reveal the fresh portrait.
+    function melt(button: HTMLButtonElement, face: HTMLSpanElement) {
+      const columns = 22
+      let delay = 120
+      for (let i = 0; i < columns; i++) {
+        const strip = face.cloneNode() as HTMLSpanElement
+        const left = (i * 100) / columns
+        const right = ((columns - i - 1) * 100) / columns
+        strip.style.clipPath = `inset(0 ${right}% 0 ${left}%)`
+        button.append(strip)
+        delay = Math.max(0, Math.min(320, delay + (Math.random() - 0.5) * 180))
+        const fall = strip.animate(
+          [{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }],
+          { duration: 500, delay, easing: 'steps(18)', fill: 'forwards' },
+        )
+        fall.onfinish = () => strip.remove()
+      }
+    }
+
+    avatar.disabled = false
+    avatar.onclick = () => {
+      recoil?.cancel()
+      // A new hit can interrupt the respawn wipe.
+      if (avatar.childElementCount > 1) avatar.replaceChildren(portrait)
+      hits = (hits + 1) % 6
+      if (!hits && !reducedMotion.matches) melt(avatar, portrait)
+
+      const damage = hits * 20
+      portrait.style.backgroundPositionX = `${damage}%`
+      portrait.style.backgroundPositionY = damage === 100 ? '5px' : '0px'
+      avatar.ariaLabel =
+        damage === 100
+          ? "Respawn Jason's avatar"
+          : `Hit Jason's avatar, ${100 - damage}% health`
+
+      if (!hits || reducedMotion.matches) return
+      if (damage === 100) {
+        recoil = portrait.animate(
+          [
+            {
+              backgroundPositionY: '100%',
+              boxShadow: 'inset 0 0 0 68px #e10c0099',
+              easing: 'step-end',
+            },
+            {
+              backgroundPositionY: '0px',
+              boxShadow: 'inset 0 0 0 68px #e10c0066',
+              offset: 0.25,
+              easing: 'steps(5)',
+            },
+            {
+              backgroundPositionY: '5px',
+              boxShadow: 'inset 0 0 0 68px transparent',
+            },
+          ],
+          { duration: 720 },
+        )
+        return
+      }
+      // Hold the lower row's hit reaction before returning to the resting pose.
+      recoil = portrait.animate(
+        [
+          { backgroundPositionY: '100%', filter: 'brightness(1.2)' },
+          { backgroundPositionY: '100%', filter: 'none' },
+        ],
+        { duration: 260, easing: 'steps(4)' },
+      )
+    }
+  }
+</script>

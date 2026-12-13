@@ -278,12 +278,29 @@ p + p {
   gap: 12px;
   margin: 1px 0 11px;
 }
-.identity img {
-  background: light-dark(#e4e4d9, #46504f);
+#avatar {
+  position: relative;
+  flex: none;
+  width: 68px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
   border: 1px solid var(--muted);
-  outline: 1px solid var(--dot);
   outline-offset: 2px;
   margin: 3px;
+}
+#avatar:enabled {
+  cursor: pointer;
+}
+#avatar:not(:focus-visible) {
+  outline: 1px solid var(--dot);
+}
+#avatar span {
+  position: absolute;
+  inset: 0;
+  background: var(--paper) url('/art/damage.png') 0 0 / 600% 200% no-repeat;
+  image-rendering: pixelated;
 }
 .identity strong {
   display: block;
@@ -438,7 +455,7 @@ footer {
   .identity {
     gap: 7px;
   }
-  .identity img {
+  #avatar {
     width: 54px;
   }
   .identity strong {
@@ -509,7 +526,7 @@ footer {
   .skyline {
     aspect-ratio: 3.6;
   }
-  .identity img {
+  #avatar {
     width: 68px;
   }
   .identity strong {
