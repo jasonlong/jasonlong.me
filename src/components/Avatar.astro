@@ -14,6 +14,31 @@
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
     let hits = 0
     let recoil: Animation | undefined
+    let glanceTimer: number
+
+    const faceForward = () => portrait.style.removeProperty('--gaze')
+    window.addEventListener('pointermove', (event) => {
+      if (
+        event.pointerType !== 'mouse' ||
+        reducedMotion.matches ||
+        hits ||
+        avatar.childElementCount > 1
+      )
+        return
+
+      // The eyes sit 28 pixels down in the 66-pixel portrait.
+      const { left, top, width, height } = portrait.getBoundingClientRect()
+      if (!width) return
+      const x = event.clientX - left - width / 2
+      const y = event.clientY - top - height * (28 / 66)
+      // Divide the view into eight directions with a neutral zone near the eyes.
+      const threshold = Math.max(10, Math.hypot(x, y) * Math.sin(Math.PI / 8))
+      const axis = (offset: number) =>
+        Math.abs(offset) < threshold ? '50%' : offset < 0 ? '0%' : '100%'
+      portrait.style.setProperty('--gaze', `${axis(x)} ${axis(y)}`)
+      clearTimeout(glanceTimer)
+      glanceTimer = window.setTimeout(faceForward, 550)
+    })
 
     // Drop narrow slices of the last pose to reveal the fresh portrait.
     function melt(button: HTMLButtonElement, face: HTMLSpanElement) {
@@ -36,6 +61,8 @@
 
     avatar.disabled = false
     avatar.onclick = () => {
+      clearTimeout(glanceTimer)
+      faceForward()
       recoil?.cancel()
       // A new hit can interrupt the respawn wipe.
       if (avatar.childElementCount > 1) avatar.replaceChildren(portrait)

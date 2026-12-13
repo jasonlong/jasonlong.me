@@ -302,6 +302,15 @@ p + p {
   background: var(--paper) url('/art/damage.png') 0 0 / 600% 200% no-repeat;
   image-rendering: pixelated;
 }
+@media (prefers-reduced-motion: no-preference) {
+  #avatar span::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      url('/art/glance.png') var(--gaze, center) / 300% 300% no-repeat;
+  }
+}
 .identity strong {
   display: block;
   font: 18px / 1.4 var(--pixel);
