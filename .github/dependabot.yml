@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    ignore:
+      # Remove once @astrojs/check supports TypeScript 7.
+      - dependency-name: "typescript"
+        versions: ["7.x"]
     groups:
       astro:
         patterns:
