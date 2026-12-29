@@ -16,7 +16,7 @@ const links = ['home', 'projects', 'logos', 'about', 'tools'] as const
 <html lang='en'>
   <head>
     <meta charset='UTF-8' />
-    <meta name='viewport' content='width=device-width' />
+    <meta name='viewport' content='width=device-width, viewport-fit=cover' />
     <meta name='description' content={description} />
     <meta property='og:type' content='website' />
     <meta property='og:url' content={pageUrl.href} />
@@ -32,7 +32,7 @@ const links = ['home', 'projects', 'logos', 'about', 'tools'] as const
     <meta name='twitter:description' content={description} />
     <meta name='twitter:image' content={socialImage.href} />
     <meta name='twitter:image:alt' content={imageAlt} />
-    <meta name='theme-color' content='#414d34' />
+    <meta name='theme-color' content='#424f37' />
     <link
       rel='icon'
       type='image/png'
@@ -110,14 +110,16 @@ const links = ['home', 'projects', 'logos', 'about', 'tools'] as const
         </a>
       </nav>
     </header>
-    <div
-      class='skyline'
-      role='img'
-      aria-label='Pixel art of the Columbus skyline over the Scioto River, with a cardinal perched by the bridge'
-    ></div>
-    <main>
-      <slot />
-    </main>
+    <div class='page'>
+      <div
+        class='skyline'
+        role='img'
+        aria-label='Pixel art of the Columbus skyline over the Scioto River, with a cardinal perched by the bridge'
+      ></div>
+      <main>
+        <slot />
+      </main>
+    </div>
     <footer>
       <span>© {new Date().getFullYear()} Jason Long</span>
       <span class='grip'></span>
